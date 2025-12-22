@@ -1,9 +1,13 @@
 import json
-from http.server import BaseHTTPRequestHandler, HTTPServer
 import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
-TASKS_FILE = "/Users/zrossiz/Desktop/hse/final_homework_python/tasks.txt"
+TASKS_FILE = os.getenv("TASKS_FILE", "tasks.txt")
 
 
 class Task:
@@ -18,7 +22,7 @@ class Task:
             "title": self.title,
             "priority": self.priority,
             "id": self.id,
-            "isDone": self.isDone
+            "isDone": self.isDone,
         }
 
 
@@ -43,8 +47,7 @@ class TaskManager:
                     return
 
                 self.tasks = [
-                    Task(t["title"], t["priority"], t["id"], t["isDone"])
-                    for t in data
+                    Task(t["title"], t["priority"], t["id"], t["isDone"]) for t in data
                 ]
                 if self.tasks:
                     self.last_id = max(t.id for t in self.tasks)
@@ -53,7 +56,6 @@ class TaskManager:
                 self.tasks = []
         else:
             self.tasks = []
-
 
     def save_tasks(self):
         with open(TASKS_FILE, "w", encoding="utf-8") as f:
@@ -82,7 +84,6 @@ task_manager = TaskManager()
 
 
 class RequestHandler(BaseHTTPRequestHandler):
-
     def send_json(self, data, status=200):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
